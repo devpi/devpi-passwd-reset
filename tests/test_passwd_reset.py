@@ -164,3 +164,22 @@ def test_timeout(dummy_mailer, mapp, monkeypatch, testapp):
         headers=dict(accept="text/html"))
     (error,) = r.html.select('.error')
     assert error.text == "Error: The password reset link has expired, request a new one."
+
+
+def test_passwd_reset_config(makexom, tmp_path):
+    import devpi_passwd_reset.main
+    import devpi_web.main
+    config_path = tmp_path / "passwd_reset.yml"
+    config_path.write_text(
+        "pyramid_mailer:\n"
+        "  mail.default_sender: noreply@example.com\n")
+    xom = makexom(
+        opts=("--passwd-reset-config", str(config_path)),
+        plugins=[
+            (devpi_web.main, None),
+            (devpi_passwd_reset.main, None)])
+    app = xom.create_app()
+    while not hasattr(app, 'registry'):
+        app = app.app
+    mailer = app.registry['mailer']
+    assert mailer.default_sender == "noreply@example.com"
