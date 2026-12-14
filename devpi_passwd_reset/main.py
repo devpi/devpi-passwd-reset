@@ -37,7 +37,7 @@ def devpiserver_pyramid_configure(config, pyramid_config):
         if not os.path.exists(passwd_reset_config):
             fatal("No config at '%s'." % passwd_reset_config)
         with open(passwd_reset_config) as f:
-            _config = yaml.load(f)
+            _config = yaml.safe_load(f)
         settings.update(_config.get('pyramid_mailer', {}))
     pyramid_config.registry['mailer'] = mailer_factory_from_settings(settings)
 
